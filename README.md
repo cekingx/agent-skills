@@ -60,6 +60,25 @@ Generates a comprehensive technical architecture document (`docs/technical-archi
 
 ---
 
+### obsidian
+
+Reads and searches an Obsidian vault, strictly read-only, through the `obsidian` CLI (the native binary that talks to the running Obsidian app) instead of grepping Markdown files on disk.
+
+**Triggers:** "get my obsidian notes about", "search my vault", "what do my notes say about", "find my note on", "check my daily note", "add this to my notes", "which notes link to", "list my tags"
+
+**Input:** A vault query — topic, note name, tag, folder, or an edit request against a specific note
+
+**Procedure:**
+1. Preflight `obsidian vaults` / `vault info=path` (app must be running)
+2. `search` / `search:context` to locate notes, then `read` only the on-point ones
+3. `backlinks`, `links`, `tags`, `properties`, `outline` for structure and metadata
+4. Never mutates: no `create`/`append`/`prepend`/`property:set`/`move`/`rename`/`delete` — edit requests get the exact path plus proposed text to apply by hand
+5. Fall back to `grep -ril` under the vault path when the app is closed, and say so
+
+**Key principle:** Read-only and CLI-first — judge success by output text, not exit code (`Vault not found.` still exits `0`).
+
+---
+
 ## Structure
 
 ```
@@ -85,15 +104,20 @@ skills/
 │   └── references/
 │       └── agile-methodology.md             # Full methodology reference
 │
-└── technical-architect/
-    ├── SKILL.md                              # Skill definition and generation process
+├── technical-architect/
+│   ├── SKILL.md                              # Skill definition and generation process
+│   └── references/
+│       └── section-guide.md                 # Detailed writing guidance per section
+│
+└── obsidian/
+    ├── SKILL.md                              # CLI-first vault workflow and gotchas
     └── references/
-        └── section-guide.md                 # Detailed writing guidance per section
+        └── cli-cheatsheet.md                # Full command surface with flags
 ```
 
 ## Usage
 
-Skills are invoked automatically by Claude Code when your request matches the trigger conditions, or explicitly via `/user-story`, `/task-decomposer`, or `/technical-architect`.
+Skills are invoked automatically when your request matches the trigger conditions, or explicitly via `/user-story`, `/task-decomposer`, `/technical-architect`, or `/obsidian`.
 
 ## Workflow
 
