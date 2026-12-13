@@ -32,7 +32,7 @@ but this bridge never emits them. Writing those tags yourself gets them escaped 
 
 - Heading → one `**bold**` line, then a blank line.
 - List → `• ` prefix (a plain bullet character renders), one item per line.
-- Table → `key: value` lines.
+- Table → a fenced monospace block. Align columns with spaces (not tabs), keep rows short for mobile, and put both fences on their own lines. Never emit a Markdown pipe table. If the columns are too wide, use `key: value` lines instead.
 - Quote → `"…"` on its own line.
 - Link → bare URL on its own line; never `[label](url)`.
 - Emphasis → bold or code only, one level, no nesting.

@@ -89,7 +89,7 @@ Composes replies that survive a Telegram bridge's renderer: only bold, inline co
 
 **Procedure:**
 1. Read what the bridge actually renders (this skill is written against `pi-telegram`'s `src/format.ts`)
-2. Replace unsupported constructs: heading → bold line, list → `• ` prefix, table → `key: value` lines, link → bare URL, quote → quoted line
+2. Replace unsupported constructs: heading → bold line, list → `• ` prefix, table → fenced monospace block with space-aligned columns (or `key: value` lines if too wide), link → bare URL, quote → quoted line
 3. Keep bold one line deep, fences alone on their line, code short
 4. Respect the 4000-char cap; the bridge splits on newlines and keeps fences balanced
 
