@@ -1,22 +1,13 @@
 ---
 name: obsidian
 description: >
-  Read and search the user's Obsidian vault through the `obsidian` CLI instead of scanning Markdown
-  files on disk. Strictly read-only: it never writes, edits, moves, or deletes a note. Use this
-  skill whenever the user asks about their notes, vault, Obsidian, daily notes, weekly/MOC notes,
-  tags, properties/frontmatter, backlinks, or outgoing links, or asks to find, summarize, quote, or
-  look something up "in my notes". Trigger on phrases like: "get my obsidian notes about X",
-  "search my vault", "what do my notes say about", "find my note on", "check my daily note",
-  "which notes link to", "list my tags", "read note X". If the user asks to add or change a note,
-  use this skill only to find and read the target, then hand the exact proposed text back for them
-  to apply. Prefer this skill over plain grep/read of vault files even when you already know the
-  vault path, because the CLI returns clean paths and respects Obsidian's own search semantics.
+  Search and read Obsidian notes without changing them. Use for vault searches, note summaries,
+  daily notes, headings, tags, properties and links. Use the desktop CLI when it can access the
+  target vault, or read local Markdown directly on headless hosts and when the app is closed.
+  For edit requests, return the target path and proposed text without writing to the vault.
 ---
 
 # Obsidian vault access (read-only)
-
-Use the `obsidian` CLI for vault reads and searches. It is a native binary that talks to the
-**running** Obsidian app, so every command needs Obsidian open.
 
 **Hard rule: this skill is read-only.** Never run `create`, `append`, `prepend`, `daily:append`,
 `daily:prepend`, `property:set`, `property:remove`, `move`, `rename`, `delete`, `command`, `eval`,
@@ -25,17 +16,16 @@ notebook, not agent scratch space. When asked to modify a note: read the target,
 file path and the exact text you propose, and stop — they apply it, or they explicitly tell you to
 make the edit outside this skill.
 
-Verified on this machine: CLI `1.15.1`, Obsidian `1.15.1`, one registered vault `first-vault`
-at `/home/cekingx-msi/Documents/main-obsidian/first-vault` (336 files at time of writing).
+## 1. Choose the read path
 
-## 1. Preflight (always first)
+Check `command -v obsidian` first. If the desktop CLI is missing, skip straight to **Local Markdown**. If present, confirm the running app can access the target vault:
 
 ```bash
-obsidian vaults            # app up? which vaults exist?
-obsidian vault info=path   # absolute vault path
+obsidian vaults
+obsidian vault info=path
 ```
 
-If this prints nothing useful or errors, Obsidian is closed → go to **Fallback** below.
+For a named vault, pass `vault=<name>` to scope CLI commands. If the CLI cannot access the target, use **Local Markdown**. Do not install or launch Obsidian, or run the headless `ob sync` client, to answer a read request.
 
 ## 2. Find notes
 
@@ -111,21 +101,20 @@ data loss once it survives an undo window.
 - First run of a command can be slower than later ones; do not retry on a 1-2 s delay.
 - Commands default to the **active file** when `file`/`path` is omitted — inside an agent session
   there may be no meaningful active file, so always pass `file=`/`path=` explicitly.
-- The vault's `.obsidian/` dir also exists one level up, but only `first-vault` is registered;
-  `vault=<name>` targeting works for registered vaults only.
+## 7. Local Markdown (no CLI or app unavailable)
 
-## 7. Fallback when the app is closed
+Use the user-provided or project-configured vault path. If neither is set, check the current workspace and its immediate children for a `.obsidian/` directory; proceed only if the vault is unambiguous. A known vault can lack `.obsidian/` if settings are not synced. If no target is confirmed, ask for the local vault path rather than scanning outside the workspace.
 
-The vault is plain Markdown, so degrade to file tools — but tell the user the CLI was unavailable:
+Run from the confirmed vault root, or pass an absolute path to the search tool:
 
 ```bash
-cd ~/Documents/main-obsidian/first-vault
-grep -ril --include="*.md" -e "<term>" . | grep -v "^./.obsidian"
+rg --files -g "*.md" -g "!.obsidian/**" -g "!.trash/**" .
+rg -il -g "*.md" -g "!.obsidian/**" -g "!.trash/**" -- "<search term>" .
 ```
 
-Prefer the CLI whenever it answers: it respects Obsidian's search, links, and property model, and
-returns canonical vault-relative paths. The fallback is still read-only — `grep`, `read`, nothing
-that writes.
+If `rg` is unavailable, use `grep -ril --include="*.md" --exclude-dir=.obsidian --exclude-dir=.trash -- "<search term>" .`. Search filenames as well as content, narrow to the requested folder when possible, and read only the most relevant notes. Do not follow symlinks outside the vault.
+
+Report vault-relative paths. Read frontmatter and links from the Markdown; treat backlink matches as text candidates, not the app’s resolved graph. Disclose that the search used the local snapshot, not the Obsidian index or remote vault.
 
 ## Reference
 

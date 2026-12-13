@@ -62,20 +62,11 @@ Generates a comprehensive technical architecture document (`docs/technical-archi
 
 ### obsidian
 
-Reads and searches an Obsidian vault, strictly read-only, through the `obsidian` CLI (the native binary that talks to the running Obsidian app) instead of grepping Markdown files on disk.
+Searches and reads Obsidian notes without modifying the vault.
 
-**Triggers:** "get my obsidian notes about", "search my vault", "what do my notes say about", "find my note on", "check my daily note", "add this to my notes", "which notes link to", "list my tags"
+**Triggers:** "search my vault", "find my note on", "what do my notes say about", "which notes link to"
 
-**Input:** A vault query — topic, note name, tag, folder, or an edit request against a specific note
-
-**Procedure:**
-1. Preflight `obsidian vaults` / `vault info=path` (app must be running)
-2. `search` / `search:context` to locate notes, then `read` only the on-point ones
-3. `backlinks`, `links`, `tags`, `properties`, `outline` for structure and metadata
-4. Never mutates: no `create`/`append`/`prepend`/`property:set`/`move`/`rename`/`delete` — edit requests get the exact path plus proposed text to apply by hand
-5. Fall back to `grep -ril` under the vault path when the app is closed, and say so
-
-**Key principle:** Read-only and CLI-first — judge success by output text, not exit code (`Vault not found.` still exits `0`).
+**Procedure:** Use the desktop CLI when it can access the target vault. Otherwise, search local Markdown in a confirmed vault with `rg` or `grep`. Note edits get an exact path and proposed text for the user to apply.
 
 ---
 
