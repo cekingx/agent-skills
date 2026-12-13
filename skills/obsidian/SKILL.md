@@ -9,12 +9,12 @@ description: >
 
 # Obsidian vault access (read-only)
 
-**Hard rule: this skill is read-only.** Never run `create`, `append`, `prepend`, `daily:append`,
-`daily:prepend`, `property:set`, `property:remove`, `move`, `rename`, `delete`, `command`, `eval`,
-`plugin:*`, `snippet:*`, `reload`, `restart`, `sync`, or `dev:*`. The user's vault is their
-notebook, not agent scratch space. When asked to modify a note: read the target, print the exact
-file path and the exact text you propose, and stop — they apply it, or they explicitly tell you to
-make the edit outside this skill.
+**Hard rule: this skill is read-only.** Use only the read commands documented in this file. Never
+invoke a subcommand that changes a note, the vault, or the application state, and never start a
+background process. The user's vault is their notebook, not agent scratch space.
+
+When asked to modify a note: read the target, print the exact file path and the exact text you
+propose, and stop — they apply it, or they explicitly tell you to make the edit outside this skill.
 
 ## 1. Choose the read path
 
@@ -25,7 +25,7 @@ obsidian vaults
 obsidian vault info=path
 ```
 
-For a named vault, pass `vault=<name>` to scope CLI commands. If the CLI cannot access the target, use **Local Markdown**. Do not install or launch Obsidian, or run the headless `ob sync` client, to answer a read request.
+For a named vault, pass `vault=<name>` to scope CLI commands. If the CLI cannot access the target, use **Local Markdown**. Do not install or launch Obsidian, or run the headless sync client, to answer a read request.
 
 ## 2. Find notes
 
@@ -80,9 +80,7 @@ Note: a line like `Tags: [[technical_stuff]]` is a **wikilink**, not a real tag 
 
 ## 5. Read-only: no vault edits
 
-This skill never writes. Do not run `create`, `append`, `prepend`, `daily:append`, `daily:prepend`,
-`property:set`, `property:remove`, `move`, `rename`, `delete`, `command`, `eval`, `plugin:*`,
-`snippet:*`, `reload`, `restart`, `sync`, or `dev:*`.
+This skill never writes. If a command is not in the read surface above, do not run it.
 
 When the user asks to add, change, or delete something:
 
