@@ -79,6 +79,24 @@ Reads and searches an Obsidian vault, strictly read-only, through the `obsidian`
 
 ---
 
+### telegram-format
+
+Composes replies that survive a Telegram bridge's renderer: only bold, inline code and fenced code are emitted as HTML, everything else is escaped to literal text.
+
+**Triggers:** any answer headed for Telegram that would contain headings, lists, links, tables, quotes, nested emphasis or code blocks
+
+**Input:** the draft reply, or the format constraints of a specific bot bridge
+
+**Procedure:**
+1. Read what the bridge actually renders (this skill is written against `pi-telegram`'s `src/format.ts`)
+2. Replace unsupported constructs: heading → bold line, list → `• ` prefix, table → `key: value` lines, link → bare URL, quote → quoted line
+3. Keep bold one line deep, fences alone on their line, code short
+4. Respect the 4000-char cap; the bridge splits on newlines and keeps fences balanced
+
+**Key principle:** The renderer is the ground truth, not Telegram's HTML ceiling — Telegram supports `i/u/s/a/blockquote/tg-spoiler/tg-emoji/tg-time`, but a bridge that never emits them shows them escaped.
+
+---
+
 ## Structure
 
 ```
@@ -109,15 +127,18 @@ skills/
 │   └── references/
 │       └── section-guide.md                 # Detailed writing guidance per section
 │
-└── obsidian/
-    ├── SKILL.md                              # CLI-first vault workflow and gotchas
-    └── references/
-        └── cli-cheatsheet.md                # Full command surface with flags
+├── obsidian/
+│   ├── SKILL.md                              # CLI-first vault workflow and gotchas
+│   └── references/
+│       └── cli-cheatsheet.md                # Full command surface with flags
+│
+└── telegram-format/
+    └── SKILL.md                              # Renderer contract: what renders, what falls through literal
 ```
 
 ## Usage
 
-Skills are invoked automatically when your request matches the trigger conditions, or explicitly via `/user-story`, `/task-decomposer`, `/technical-architect`, or `/obsidian`.
+Skills are invoked automatically when your request matches the trigger conditions, or explicitly via `/user-story`, `/task-decomposer`, `/technical-architect`, `/obsidian`, or `/telegram-format`.
 
 ## Workflow
 
